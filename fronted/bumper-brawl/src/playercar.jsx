@@ -4,7 +4,7 @@ import { Vector3 } from "three";
 
 const RESEND_SECONDS = 0.25;                                // while moving, repeat the direction 4x a second (server forgets it on a new round)
 
-function PlayerCar({ sendInput }) {                         // reads the keyboard, sends a direction; the server moves the car
+function PlayerCar({ sendInput, joystickRef }) {            // reads keyboard + phone joystick, sends a direction; the server moves the car
   const keysHeld = useRef({});                              // e.g. { w: true, arrowleft: true }
   const lastSent = useRef({ dx: 0, dy: 0, time: 0 });       // what we sent last and when
   const camera = useThree((state) => state.camera);         // the camera, so W can mean "away from the camera"
@@ -16,6 +16,7 @@ function PlayerCar({ sendInput }) {                         // reads the keyboar
 
     const releaseAll = () => {                              // tab switched / window lost focus: the keyup never comes,
       keysHeld.current = {};                                // so let go of every key ourselves
+      joystickRef.current = { x: 0, y: 0 };                 // and the joystick
       if (sendInput(0, 0)) lastSent.current = { dx: 0, dy: 0, time: 0 };   // stop the car right now
     };
 
@@ -28,7 +29,7 @@ function PlayerCar({ sendInput }) {                         // reads the keyboar
       window.removeEventListener("keyup", handleKeyUp);
       window.removeEventListener("blur", releaseAll);
     };
-  }, [sendInput]);                                          // sendInput never changes, so this runs once
+  }, [sendInput, joystickRef]);                             // neither ever changes, so this runs once
 
   useFrame((state) => {                                     // every frame: work out the direction, send it if needed
     const keys = keysHeld.current;
@@ -38,6 +39,9 @@ function PlayerCar({ sendInput }) {                         // reads the keyboar
     if (keys["s"] || keys["arrowdown"]) forwardAmount -= 1;
     if (keys["d"] || keys["arrowright"]) rightAmount += 1;
     if (keys["a"] || keys["arrowleft"]) rightAmount -= 1;
+    const stick = joystickRef.current;                      // phone joystick: x = right, y = forward, each -1..1
+    forwardAmount += stick.y;
+    rightAmount += stick.x;
 
     camera.getWorldDirection(look.current);                 // where the camera points, in 3D
     let forwardX = look.current.x;                          // keep only the floor part (x and z), drop up/down (y)
@@ -51,9 +55,10 @@ function PlayerCar({ sendInput }) {                         // reads the keyboar
     let dx = forwardX * forwardAmount + rightX * rightAmount;
     let dz = forwardZ * forwardAmount + rightZ * rightAmount;
     const size = Math.hypot(dx, dz);
-    if (size > 0) { dx /= size; dz /= size; }               // diagonal = same speed as straight
-    dx = Math.round(dx * 100) / 100;                        // 2 decimals is plenty, and stops tiny changes
-    dz = Math.round(dz * 100) / 100;                        // from sending a message every frame
+    if (size > 1) { dx /= size; dz /= size; }               // never faster than full speed (diagonal keys = same as straight)
+                                                            // a small joystick push stays < 1 = drive slowly
+    dx = Math.round(dx * 10) / 10;                          // 1 decimal is plenty, and stops tiny finger
+    dz = Math.round(dz * 10) / 10;                          // wobbles from sending a message every frame
 
     const now = state.clock.elapsedTime;
     const last = lastSent.current;

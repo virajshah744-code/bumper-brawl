@@ -1,5 +1,7 @@
 import Leaderboard from "./Leaderboard";
 
+const IS_TOUCH = window.matchMedia("(hover: none) and (pointer: coarse)").matches;   // phone or tablet
+
 function MainMenu({ name, onNameChange, onPlay }) {        // props: the typed name, how to change it, what Play does
   const canPlay = name.trim() !== "";                      // no empty names
 
@@ -21,14 +23,16 @@ function MainMenu({ name, onNameChange, onPlay }) {        // props: the typed n
           value={name}                                     // the box always shows App's name state
           onChange={(event) => onNameChange(event.target.value)}   // typing → tell App the new text
           maxLength={20}
-          autoFocus                                        // cursor starts in the box
+          autoFocus={!IS_TOUCH}                            // cursor starts in the box (not on phones: the keyboard would pop up)
         />
 
         <button className="menu-button" type="submit" disabled={!canPlay}>
           Play
         </button>
 
-        <p className="menu-help">Drive with WASD or the arrow keys</p>
+        <p className="menu-help">
+          {IS_TOUCH ? "Drive with the joystick, bottom-left" : "Drive with WASD or the arrow keys"}
+        </p>
       </form>
 
       <Leaderboard />                                      {/* M8: top 10 from Postgres */}
