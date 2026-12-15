@@ -25,9 +25,6 @@ function FitCamera() {                                     // any screen shape (
   const height = useThree((state) => state.size.height);
 
   useEffect(() => {                                        // runs at the start and whenever the screen size changes
-    camera.aspect = width / height;                        // make sure the camera knows the new screen shape
-    camera.updateProjectionMatrix();
-
     const onScreen = new Vector3();                        // reused for every point
     let distance = 10;
     while (distance < 80) {                                // step back 0.5 at a time...
