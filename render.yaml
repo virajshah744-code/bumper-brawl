@@ -1,0 +1,50 @@
+# Render Blueprint: the 4 pieces of Bumper Brawl, all on the free plan.
+# Push to GitHub and Render redeploys automatically.
+
+databases:
+  - name: bumper-brawl-db               # Postgres (server.py creates the tables on start)
+    plan: free
+    region: singapore
+    databaseName: bumper_brawl
+    user: bumper_brawl
+
+services:
+  - type: web                           # server.py: the database API (leaderboard, matches)
+    name: bumper-brawl-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: Backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bumper-brawl-db
+          property: connectionString
+
+  - type: web                           # game_server.py: WebSockets, the live game
+    name: bumper-brawl-game
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: Backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python game_server.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      # API_URL (the API's https address) is set after the first deploy
+
+  - type: web                           # the React game page
+    name: bumper-brawl
+    runtime: static
+    rootDir: fronted/bumper-brawl
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # VITE_API_URL and VITE_GAME_SERVER_URL are set after the first deploy

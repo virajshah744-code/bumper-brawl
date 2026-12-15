@@ -1,0 +1,18 @@
+# secrets: database password etc. (Render sets these for itself)
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node / Vite (rebuilt from package.json)
+node_modules/
+dist/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

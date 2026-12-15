@@ -1,0 +1,250 @@
+:root {
+  --bg: #1a1a2e;            /* same dark blue as the arena background */
+  --panel: rgba(255, 255, 255, 0.07);
+  --border: rgba(255, 255, 255, 0.14);
+  --text: #e8e8f0;
+  --muted: #9a9ab0;
+  --me: #ffd166;            /* yellow = your car */
+  --enemy: #ef476f;         /* red = other cars */
+
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;             /* the whole window, no scrollbars */
+}
+
+body {
+  overflow: hidden;         /* arrow keys won't scroll the page */
+}
+
+/* ---------- MAIN MENU ---------- */
+.menu {
+  height: 100%;
+  display: flex;
+  flex-wrap: wrap;          /* small window → leaderboard goes under the card */
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 24px;
+  overflow-y: auto;
+  background: radial-gradient(circle at center, #2b2b52 0%, var(--bg) 70%);
+}
+
+.menu-card,
+.leaderboard {
+  width: 360px;
+  padding: 36px 32px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.menu-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+}
+
+.menu-title {
+  margin: 0;
+  font-size: 44px;
+  color: var(--me);
+}
+
+.menu-subtitle {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.menu-label {
+  text-align: left;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.menu-input {
+  padding: 12px;
+  font-size: 18px;
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.menu-input:focus {
+  outline: 2px solid var(--me);
+}
+
+.menu-button {
+  padding: 14px;
+  font-size: 20px;
+  font-weight: bold;
+  color: var(--bg);
+  background: var(--me);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.menu-button:hover {
+  filter: brightness(1.1);
+}
+
+.menu-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.menu-help {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- LEADERBOARD ---------- */
+.leaderboard-title {
+  margin: 0 0 16px;
+  font-size: 24px;
+  text-align: center;
+}
+
+.leaderboard-note {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.leaderboard-table th {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.leaderboard-table tbody tr:first-child {
+  color: var(--me);         /* number 1 in yellow */
+  font-weight: bold;
+}
+
+/* ---------- GAME SCREEN ---------- */
+.game {
+  position: relative;       /* Hud and GameMessage are placed inside this box */
+  width: 100%;
+  height: 100%;
+}
+
+.hud {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  min-width: 220px;
+  padding: 12px 16px;
+  font-size: 15px;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 12px;
+}
+
+.hud-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.hud-title {
+  font-weight: bold;
+  color: var(--me);
+}
+
+.hud-leave {
+  padding: 4px 10px;
+  font-size: 13px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.hud-leave:hover {
+  background: var(--panel);
+}
+
+.hud-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.hud-players {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hud-players li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.hud-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--enemy);
+}
+
+.hud-dot-me {
+  background: var(--me);
+}
+
+.hud-name {
+  flex: 1;                  /* pushes the KO count to the right */
+}
+
+.hud-ko {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.hud-out {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.game-message {
+  position: absolute;
+  top: 15%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 48px;
+  font-weight: bold;
+  color: white;
+  text-shadow: 0 2px 8px black;
+  pointer-events: none;     /* clicks go through to the canvas */
+}
